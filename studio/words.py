@@ -28,7 +28,30 @@ mask Blur video|Che vùng video|视频模糊|影片模糊|動画をぼかす|동
 frames Extract frames|Trích khung hình|提取帧|擷取影格|フレーム抽出|프레임 추출|Extraire des images|Frames extrahieren|Extraer fotogramas|Extrair quadros|Извлечь кадры|استخراج الإطارات
 camera Record webcam|Ghi webcam|摄像头录像|攝影機錄影|カメラ録画|웹캠 녹화|Filmer par webcam|Webcam aufnehmen|Grabar cámara|Gravar webcam|Веб-камера|تسجيل الكاميرا
 screen Record screen|Quay màn hình|屏幕录制|螢幕錄影|画面収録|화면 녹화|Filmer l’écran|Bildschirmaufnahme|Grabar pantalla|Gravar tela|Запись экрана|تسجيل الشاشة
-download Download video|Tải video|下载视频|下載影片|動画の保存|동영상 다운로드|Télécharger|Video laden|Descargar vídeo|Baixar vídeo|Скачать видео|تحميل الفيديو
+merge Merge PDFs|Ghép PDF|合并 PDF|合併 PDF|PDF結合|PDF 병합|Fusionner des PDF|PDF verbinden|Unir PDF|Unir PDF|Объединить PDF|دمج PDF
+ocr Extract text|Nhận dạng chữ|文字识别|文字辨識|文字認識|문자 인식|Reconnaître le texte|Text erkennen|Extraer texto|Extrair texto|Распознать текст|استخراج النص
+imgcompress Compress images|Nén ảnh hàng loạt|批量压缩图片|批次壓縮圖片|画像一括圧縮|이미지 일괄 압축|Compresser les images|Bilder komprimieren|Comprimir imágenes|Comprimir imagens|Сжать фото|ضغط الصور
+videocompress Compress video|Nén video|压缩视频|壓縮影片|動画圧縮|동영상 압축|Compresser la vidéo|Video komprimieren|Comprimir vídeo|Comprimir vídeo|Сжать видео|ضغط الفيديو
+qr QR Studio|Tạo và đọc QR|二维码|QR 碼|QRコード|QR 코드|Codes QR|QR-Codes|Códigos QR|Códigos QR|QR-коды|رموز QR
+clean Strip metadata|Xóa metadata ảnh|清除元数据|移除中繼資料|メタデータ削除|메타데이터 제거|Effacer les métadonnées|Metadaten entfernen|Borrar metadatos|Remover metadados|Убрать метаданные|إزالة البيانات الوصفية
+rename Batch rename|Đổi tên hàng loạt|批量重命名|批次重新命名|一括名前変更|일괄 이름 변경|Renommer en série|Stapelumbenennung|Renombrar en lote|Renomear em lote|Переименовать|تغيير الأسماء
+capture Screenshot|Chụp màn hình|屏幕截图|螢幕截圖|画面キャプチャ|화면 캡처|Capture d’écran|Bildschirmfoto|Captura de pantalla|Capturar tela|Снимок экрана|لقطة شاشة
+duplicates Find duplicates|Tìm tệp trùng|查找重复文件|尋找重複檔案|重複ファイル検索|중복 파일 찾기|Trouver les doublons|Duplikate finden|Buscar duplicados|Buscar duplicados|Найти дубликаты|البحث عن التكرارات
+docconvert Convert documents|Đổi định dạng tài liệu|文档转换|轉換文件|文書変換|문서 변환|Convertir un document|Dokument umwandeln|Convertir documentos|Converter documentos|Преобразовать файл|تحويل المستندات
+picker Color picker|Lấy mã màu|取色器|取色器|色の取得|색상 선택|Pipette|Farbpipette|Selector de color|Selecionar cor|Пипетка|اختيار اللون
+clipboard Clipboard|Bộ nhớ tạm|剪贴板|剪貼簿|クリップボード|클립보드|Presse-papiers|Zwischenablage|Portapapeles|Área de transferência|Буфер обмена|الحافظة
+utilities Utilities|Tiện ích|工具|工具|ツール|유틸리티|Outils|Werkzeuge|Utilidades|Utilitários|Утилиты|أدوات
+folder Choose folder|Chọn thư mục|选择文件夹|選擇資料夾|フォルダー選択|폴더 선택|Choisir un dossier|Ordner wählen|Elegir carpeta|Escolher pasta|Выбрать папку|اختر مجلدا
+review Review changes|Xem trước thay đổi|预览更改|預覽變更|変更を確認|변경 검토|Vérifier|Änderungen prüfen|Revisar cambios|Rever alterações|Проверить изменения|مراجعة التغييرات
+quality Quality|Chất lượng|质量|品質|品質|품질|Qualité|Qualität|Calidad|Qualidade|Качество|الجودة
+text Text|Văn bản|文本|文字|テキスト|텍스트|Texte|Text|Texto|Texto|Текст|النص
+read Read QR|Đọc mã từ ảnh|读取二维码|讀取 QR 碼|QRを読み取る|QR 읽기|Lire le QR|QR lesen|Leer QR|Ler QR|Считать QR|قراءة QR
+add Add from clipboard|Thêm từ bộ nhớ tạm|从剪贴板添加|從剪貼簿新增|貼り付けて保存|클립보드에서 추가|Ajouter le contenu|Aus Zwischenablage|Añadir del portapapeles|Adicionar da área|Добавить из буфера|إضافة من الحافظة
+empty No duplicates found|Không có tệp trùng|未发现重复|無重複項目|重複なし|중복 없음|Aucun doublon|Keine Duplikate|Sin duplicados|Sem duplicados|Дубликатов нет|لا توجد تكرارات
+undo Undo|Hoàn tác|撤销|復原|元に戻す|실행 취소|Annuler|Rückgängig|Deshacer|Desfazer|Отменить|تراجع
+reset Clear list|Xóa danh sách|清空列表|清空清單|リストを消去|목록 지우기|Vider la liste|Liste leeren|Vaciar lista|Limpar lista|Очистить список|مسح القائمة
+consent Only capture with permission. Continue?|Chỉ ghi khi có sự đồng ý. Tiếp tục?|请先征得同意。继续吗？|請先取得許可。繼續？|許可を得てください。続行？|동의가 필요합니다. 계속할까요?|Autorisation requise. Continuer ?|Nur mit Einwilligung. Weiter?|Solo con permiso. ¿Continuar?|Só com permissão. Continuar?|Только с согласия. Продолжить?|يلزم الحصول على موافقة. هل تتابع؟
+mark Click to number|Bấm để đánh số|点击编号|點擊編號|クリックで番号|클릭해 번호 표시|Cliquer pour numéroter|Zum Nummerieren klicken|Clic para numerar|Clique para numerar|Нажмите для номера|انقر للترقيم
 password Password generator|Tạo mật khẩu|密码生成器|密碼產生器|パスワード生成|비밀번호 생성|Mot de passe|Passwortgenerator|Crear contraseña|Gerar senha|Генератор паролей|مولد كلمات المرور
 all All tools|Tất cả công cụ|全部工具|所有工具|全ツール|전체 도구|Tous les outils|Alle Werkzeuge|Herramientas|Ferramentas|Инструменты|كل الأدوات
 images Images|Hình ảnh|图像|圖片|画像|이미지|Images|Bilder|Imágenes|Imagens|Изображения|الصور
@@ -57,8 +80,6 @@ daily Check daily|Kiểm tra mỗi ngày|每日检查|每天檢查|毎日確認|
 motion Motion|Chuyển động|动效|動態|モーション|모션|Animations|Animation|Animación|Animação|Анимация|حركة
 latest Up to date|Đã cập nhật|已是最新|已是最新|最新版です|최신 버전|À jour|Aktuell|Al día|Atualizado|Актуально|محدث
 error Could not complete|Không thể hoàn tất|无法完成|無法完成|処理できません|실패|Échec|Fehler|Error|Erro|Ошибка|تعذر الإكمال
-history History|Lịch sử|历史|歷史|履歴|기록|Historique|Verlauf|Historial|Histórico|История|السجل
-playlist Playlist|Danh sách phát|播放列表|播放清單|再生リスト|재생목록|Liste de lecture|Wiedergabeliste|Lista|Lista|Плейлист|قائمة تشغيل
 model Download model?|Tải mô hình?|下载模型？|下載模型？|モデルを取得？|모델 다운로드?|Télécharger le modèle ?|Modell laden?|¿Descargar modelo?|Baixar modelo?|Скачать модель?|تنزيل النموذج؟
 install Install update?|Cài bản cập nhật?|安装更新？|安裝更新？|更新を適用？|업데이트 설치?|Installer ?|Installieren?|¿Instalar?|Instalar?|Установить?|تثبيت التحديث؟
 """

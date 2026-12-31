@@ -31,17 +31,11 @@ def main():
         import studio.media  # noqa: F401
         import studio.updates  # noqa: F401
         import onnxruntime  # noqa: F401
-        import yt_dlp  # noqa: F401
         import pyaudiowpatch  # noqa: F401
-        import imageio_ffmpeg
-        import subprocess
-
-        subprocess.run(
-            [imageio_ffmpeg.get_ffmpeg_exe(), "-version"],
-            capture_output=True,
-            check=True,
-            creationflags=0x08000000,
-        )
+        import studio.extras  # noqa: F401
+        import studio.pdf  # noqa: F401
+        import docx  # noqa: F401
+        import qrcode  # noqa: F401
         window.grab()
         window.close()
         return 0

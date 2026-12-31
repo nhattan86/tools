@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-import imageio_ffmpeg
+from notices import collect
 from smoke import TOOLS, verify
 
 HERE = Path(__file__).resolve().parent
@@ -37,20 +37,26 @@ def freeze(work: Path) -> Path:
         str(work / "analysis"),
         "--distpath",
         str(work / "output"),
-        "--add-binary",
-        f"{imageio_ffmpeg.get_ffmpeg_exe()};imageio_ffmpeg/binaries",
+        "--collect-data",
+        "docx",
+        "--collect-all",
+        "pypdfium2_raw",
         "--collect-binaries",
         "onnxruntime",
         "--copy-metadata",
         "tuf",
         "--copy-metadata",
         "securesystemslib",
-        "--copy-metadata",
-        "yt-dlp",
+        "--hidden-import",
+        "qrcode.image.pil",
         "--hidden-import",
         "cryptography.hazmat.primitives.asymmetric.ed25519",
     ]
     for module in (
+        "imageio_ffmpeg",
+        "yt_dlp",
+        "pymupdf",
+        "fitz",
         "rembg",
         "scipy",
         "skimage",
@@ -106,6 +112,7 @@ def main() -> None:
         work = Path(temp)
         folder = freeze(work)
         launchers(folder, version)
+        collect(folder)
         verify(folder, version)
         archive = work / dest.name
         with ZipFile(archive, "x", ZIP_DEFLATED, compresslevel=3) as bundle:

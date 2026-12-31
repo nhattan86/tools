@@ -20,7 +20,7 @@ from tuf.ngclient.fetcher import FetcherInterface
 
 BASE = "https://github.com/nhattan86/tools/releases/latest/download/"
 ROOT = Path(__file__).with_name("root.json")
-CURRENT = "0.1.0"
+CURRENT = "2.0.0"
 MAX_SIZE = 2 * 1024**3
 
 

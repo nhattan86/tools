@@ -1,7 +1,6 @@
 """Local PDF, image and password utilities."""
 
 import hashlib
-import io
 import math
 import os
 import re
@@ -11,18 +10,20 @@ import string
 import tempfile
 import urllib.request
 from collections.abc import Callable
+from contextlib import closing
 from pathlib import Path
-from threading import RLock
 from urllib.parse import urlsplit
 
-import pymupdf
+import pypdfium2 as pdfium
 from PIL import Image, ImageChops, ImageFilter, ImageOps
+from pypdf import PdfReader, PdfWriter
+
+from .pdf import PDF_LOCK, open_pdf, render_scaled
 
 MODEL_URL = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx"
 MODEL_SHA256 = "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8"
 MODEL_SIZE = 4574861
 Progress = Callable[[int], None]
-PDF_LOCK = RLock()
 
 
 def page_numbers(text: str, count: int) -> list[int]:
@@ -139,15 +140,42 @@ def _flatten(img: Image.Image) -> Image.Image:
 
 
 def _imgpdf(paths: list[Path], out: Path, progress: Progress) -> None:
-    with PDF_LOCK, pymupdf.open() as doc:
+    with PDF_LOCK, pdfium.PdfDocument.new() as doc:
         for i, path in enumerate(paths):
             img = _flatten(_read_image(path))
-            stream = io.BytesIO()
-            img.save(stream, "PNG")
-            page = doc.new_page(width=img.width, height=img.height)
-            page.insert_image(page.rect, stream=stream.getvalue())
+            with closing(doc.new_page(img.width, img.height)) as page:
+                image = pdfium.PdfImage.new(doc)
+                with closing(pdfium.PdfBitmap.from_pil(img)) as bitmap:
+                    image.set_bitmap(bitmap)
+                image.set_matrix(pdfium.PdfMatrix(a=img.width, d=img.height))
+                page.insert_obj(image)
+                page.gen_content()
             progress((i + 1) * 90 // len(paths))
-        doc.save(out, deflate=True, garbage=4)
+        doc.save(out)
+
+
+def _write_pdf(tool, paths, out, opts, progress):
+    writer = PdfWriter()
+    for i, path in enumerate(paths):
+        reader = PdfReader(path)
+        if reader.is_encrypted:
+            raise ValueError("PDF · Password required")
+        if not len(reader.pages):
+            raise ValueError("PDF has no pages.")
+        if tool == "compress":
+            writer.clone_document_from_reader(reader)
+            for n, page in enumerate(writer.pages):
+                if page.get("/Contents") is not None:
+                    page.compress_content_streams()
+                progress((n + 1) * 80 // len(writer.pages))
+            writer.compress_identical_objects()
+        elif tool == "split":
+            pages = page_numbers(opts.get("pages", ""), len(reader.pages))
+            writer.append(reader, pages=[n - 1 for n in pages])
+        else:
+            writer.append(reader)
+        progress((i + 1) * 90 // len(paths))
+    writer.write(out)
 
 
 def _pdfimages(doc, stem, folder, opts, progress):
@@ -163,10 +191,9 @@ def _pdfimages(doc, stem, folder, opts, progress):
             raise FileExistsError(f"File already exists: {target}")
     with tempfile.TemporaryDirectory(dir=folder) as work:
         for i, (n, target) in enumerate(zip(pages, targets)):
-            page = doc[n - 1]
-            if page.rect.get_area() * (dpi / 72) ** 2 > 100_000_000:
-                raise ValueError("Page too large. Reduce the DPI.")
-            page.get_pixmap(dpi=dpi).save(Path(work) / target.name)
+            with closing(doc[n - 1]) as page:
+                image = render_scaled(page, dpi / 72)
+                image.save(Path(work) / target.name, dpi=(dpi, dpi))
             progress((i + 1) * 100 // len(pages))
         for target in targets:
             _publish_new(Path(work) / target.name, target)
@@ -175,7 +202,9 @@ def _pdfimages(doc, stem, folder, opts, progress):
 def run(tool: str, sources: list[str], dest: str, opts: dict, progress: Progress) -> None:
     paths = [Path(p) for p in sources]
     target = Path(dest)
-    if not paths or (len(paths) != 1 and tool != "imgpdf"):
+    if tool == "merge" and len(paths) < 2:
+        raise ValueError("Choose at least two PDFs.")
+    if not paths or (len(paths) != 1 and tool not in ("imgpdf", "merge")):
         raise ValueError("Choose one input, or multiple images for image to PDF.")
     if any(p.resolve() == target.resolve() for p in paths):
         raise ValueError("Choose a different output path.")
@@ -183,7 +212,7 @@ def run(tool: str, sources: list[str], dest: str, opts: dict, progress: Progress
     source = paths[0]
     if tool == "pdfimages":
         target.mkdir(parents=True, exist_ok=True)
-        with PDF_LOCK, pymupdf.open(source) as doc:
+        with open_pdf(source) as doc:
             _pdfimages(doc, source.stem, target, opts, progress)
         return
 
@@ -192,13 +221,8 @@ def run(tool: str, sources: list[str], dest: str, opts: dict, progress: Progress
         out = Path(work) / target.name
         if tool == "imgpdf":
             _imgpdf(paths, out, progress)
-        elif tool in ("split", "compress"):
-            with PDF_LOCK, pymupdf.open(source) as doc:
-                if tool == "split":
-                    pages = page_numbers(opts.get("pages", ""), len(doc))
-                    doc.select([n - 1 for n in pages])
-                progress(40)
-                doc.save(out, deflate=True, garbage=4, use_objstms=1)
+        elif tool in ("split", "compress", "merge"):
+            _write_pdf(tool, paths, out, opts, progress)
             if tool == "compress" and out.stat().st_size >= source.stat().st_size:
                 shutil.copyfile(source, out)
         elif tool in ("blur", "convert", "cutout"):

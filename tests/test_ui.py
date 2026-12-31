@@ -11,7 +11,8 @@ app = QApplication.instance() or QApplication([])
 
 def test_languages():
     assert len(LANGS) == 12
-    assert len(TOOLS) == 13
+    assert len(set(TOOLS)) == len(TOOLS) == 24
+    assert set(TOOLS) <= set(data)
     for row in data.values():
         assert len(row) == 12 and all(row)
 

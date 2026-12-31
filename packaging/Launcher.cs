@@ -11,7 +11,8 @@ static class Launcher
     static readonly string Home = Path.Combine(Local, "ToolsStudio");
     static readonly string Pointer = Path.Combine(Home, "current.txt");
     static readonly string[] Tools = ("Studio pdfimages imgpdf split compress convert blur cutout " +
-        "mask frames camera screen download password").Split(' ');
+        "mask frames camera screen password merge ocr imgcompress videocompress qr " +
+        "clean rename capture duplicates docconvert picker clipboard").Split(' ');
 
     static string ReadVersion(string path)
     {
@@ -24,7 +25,7 @@ static class Launcher
     static int Start(string folder, string tool, bool test)
     {
         var info = new ProcessStartInfo(Path.Combine(folder, "ToolsStudio.exe"),
-            test ? "--smoke-test" : tool == "Studio" ? "" : tool);
+            (tool == "Studio" ? "" : tool) + (test ? " --smoke-test" : ""));
         info.WorkingDirectory = folder;
         info.UseShellExecute = false;
         info.EnvironmentVariables["PYINSTALLER_RESET_ENVIRONMENT"] = "1";
@@ -69,6 +70,12 @@ static class Launcher
         }
     }
 
+    static void Retire(string path)
+    {
+        if (File.Exists(path))
+            File.Move(path, path + "." + Guid.NewGuid().ToString("N") + ".disabled");
+    }
+
     static void InstallLocked(bool test)
     {
         var version = ReadVersion(Path.Combine(Folder, "version.txt"));
@@ -85,6 +92,9 @@ static class Launcher
             {
                 File.Copy(Path.Combine(Folder, "ToolsStudio.exe"), Path.Combine(staged, "ToolsStudio.exe"));
                 CopyDirectory(Path.Combine(Folder, "_internal"), Path.Combine(staged, "_internal"));
+                CopyDirectory(Path.Combine(Folder, "licenses"), Path.Combine(staged, "licenses"));
+                foreach (string name in new[] {"LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"})
+                    File.Copy(Path.Combine(Folder, name), Path.Combine(staged, name));
                 if (Start(staged, "Studio", true) != 0)
                     throw new InvalidOperationException("Startup check failed.");
                 Directory.Move(staged, target);
@@ -100,6 +110,8 @@ static class Launcher
         string menu = test ? Path.Combine(Local, "Menu") :
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "ToolsStudio");
         Directory.CreateDirectory(menu);
+        Retire(Path.Combine(Home, "download.exe"));
+        Retire(Path.Combine(menu, "download.lnk"));
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         foreach (string name in Tools)
         {

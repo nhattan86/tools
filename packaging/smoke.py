@@ -19,8 +19,19 @@ TOOLS = [
     "frames",
     "camera",
     "screen",
-    "download",
     "password",
+    "merge",
+    "ocr",
+    "imgcompress",
+    "videocompress",
+    "qr",
+    "clean",
+    "rename",
+    "capture",
+    "duplicates",
+    "docconvert",
+    "picker",
+    "clipboard",
 ]
 
 
@@ -63,13 +74,34 @@ def verify(folder: Path, version: str) -> None:
             lock.seek(0)
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             reject_setup()
+        menu = base / "Menu"
+        menu.mkdir()
+        legacy = [home / "download.exe", menu / "download.lnk"]
+        for path in legacy:
+            path.write_bytes(b"legacy")
         check(folder / "Install.exe")
+        for path in legacy:
+            if path.exists() or not any(
+                p.read_bytes() == b"legacy"
+                for p in path.parent.glob(path.name + ".*.disabled")
+            ):
+                raise RuntimeError("Obsolete downloader migration failed")
+        installed = home / "versions" / version
+        for name in (
+            "LICENSE",
+            "NOTICE",
+            "THIRD_PARTY_NOTICES.txt",
+            "licenses/LGPL-3.0.txt",
+        ):
+            if not (installed / name).is_file():
+                raise RuntimeError(f"Missing installed notice: {name}")
         if (home / "current.txt").read_text().strip() != version:
             raise RuntimeError("Incorrect installed version")
         if len(list((base / "Menu").glob("*.lnk"))) != len(TOOLS) + 1:
             raise RuntimeError("Missing shortcut")
         check(home / "Studio.exe")
-        check(home / "password.exe")
+        for name in TOOLS:
+            check(home / f"{name}.exe")
         print("Per-user setup, version pointer, shortcuts and launchers passed.")
 
 

@@ -2,7 +2,7 @@ import subprocess
 import threading
 
 import cv2
-import imageio_ffmpeg
+from studio.media import ffmpeg
 import numpy as np
 import pytest
 
@@ -11,7 +11,7 @@ import pytest
 def clip(tmp_path):
     source = tmp_path / "input.mp4"
     subprocess.run([
-        imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error",
+        ffmpeg(), "-loglevel", "error",
         "-f", "lavfi", "-i", "testsrc2=s=160x120:r=10:d=1",
         "-f", "lavfi", "-i", "anullsrc=d=1", "-metadata", "title=PrivateMetadata", str(source),
     ], check=True)
@@ -43,7 +43,7 @@ def test_masks_inside_rectangle_and_retains_audio(clip, tmp_path, color):
     else:
         assert result[:, :75].std() < original[:, :75].std()
     assert cv2.absdiff(original[:, 90:], result[:, 90:]).mean() < 8
-    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error",
+    subprocess.run([ffmpeg(), "-loglevel", "error",
                     "-i", str(target), "-map", "0:a", "-f", "null", "-"], check=True)
     assert values[-1] == 100
     assert b"PrivateMetadata" not in target.read_bytes()
@@ -73,15 +73,6 @@ def test_cancel_mid_capture_removes_only_staged_images(tmp_path, monkeypatch):
     assert old.read_bytes() == b"keep"
 
 
-@pytest.mark.parametrize("url", ["https://youtube.com.unrelated.invalid/file",
-                                "http://youtube.com/file", "https://evil@youtube.com/file"])
-def test_reject_download_redirect(url):
-    from studio import media
-    from urllib.request import Request
-    with pytest.raises(ValueError):
-        media.VideoRequestGuard().https_request(Request(url))
-
-
 def test_extract_intervals_without_replacing_existing_images(clip, tmp_path):
     from studio.media import run
     for _ in range(2):
@@ -102,17 +93,6 @@ def test_cancel_preserves_old_file(clip, tmp_path):
     assert output.read_bytes() == b"original"
 
 
-@pytest.mark.parametrize("url", [
-    "http://youtu.be/a", "https://facebook.com@evil.invalid/",
-    "https://youtube.com.invalid/", "file:///test", "https://youtube.com:8080/",
-    "https://www.youtube.com/playlist?list=test",
-])
-def test_reject_unsafe_downloads_and_implicit_playlist(tmp_path, url):
-    from studio.media import run
-    with pytest.raises(ValueError):
-        run("download", [url], str(tmp_path), {}, lambda _: None)
-
-
 @pytest.mark.parametrize("tool", ["camera", "screen", "frames"])
 def test_record_generated_frames_only(monkeypatch, tmp_path, tool):
     from studio import media
@@ -130,3 +110,14 @@ def test_record_generated_frames_only(monkeypatch, tmp_path, tool):
     if tool == "frames":
         target = next(tmp_path.glob("*.jpg"))
     assert first_frame(target).mean() == pytest.approx(128, abs=5)
+
+
+def test_size_limited_video(clip, tmp_path):
+    from studio.media import run
+    out = tmp_path / "short.mp4"
+    run("videocompress", [clip], str(out), {"mb": 1}, lambda _: None)
+    assert out.stat().st_size <= 1_000_000
+    assert first_frame(out).size > 0
+    assert b"PrivateMetadata" not in out.read_bytes()
+    with pytest.raises(ValueError):
+        run("videocompress", [clip], str(out), {"mb": 0}, lambda _: None)

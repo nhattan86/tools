@@ -1,6 +1,6 @@
 import string
 
-import pymupdf
+import pypdfium2 as pdfium
 import pytest
 from PIL import Image
 
@@ -65,11 +65,11 @@ def test_pdf_roundtrip(tmp_path, photo):
     assert log == sorted(log) and log[-1] == 100
     compressed = tmp_path / "compressed.pdf"
     documents.run("compress", [str(source)], str(compressed), {}, print)
-    with pymupdf.open(compressed) as doc:
+    with pdfium.PdfDocument(compressed) as doc:
         assert len(doc) == 2
     split = tmp_path / "split.pdf"
     documents.run("split", [str(compressed)], str(split), {"pages": "2"}, print)
-    with pymupdf.open(split) as doc:
+    with pdfium.PdfDocument(split) as doc:
         assert len(doc) == 1
     folder = tmp_path / "pages"
     opts = {"pages": "2", "dpi": 144, "format": "JPEG"}
@@ -119,13 +119,13 @@ def test_unapproved_overwrite_is_rejected(tmp_path, photo):
 
 
 def test_pdf_access_serialized(tmp_path, photo, monkeypatch):
-    original = pymupdf.open
+    original = pdfium.PdfDocument.new
 
     def checked(*args, **kwargs):
         assert documents.PDF_LOCK._is_owned()
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(pymupdf, "open", checked)
+    monkeypatch.setattr(pdfium.PdfDocument, "new", checked)
     documents.run("imgpdf", [photo], str(tmp_path / "test.pdf"), {}, print)
 
 

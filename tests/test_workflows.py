@@ -1,15 +1,16 @@
 """Exercise the desktop workflow using generated files, with no live devices."""
 import os
-from pathlib import Path
 import time
+from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-import pymupdf
-from PIL import Image
-from PySide6.QtCore import QSettings, Qt
-from PySide6.QtWidgets import QApplication, QFileDialog
-from PySide6.QtTest import QTest
 import pytest
+from PIL import Image
+from pypdf import PdfReader, PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QFileDialog
 
 from studio.ui import Window
 
@@ -65,10 +66,19 @@ def test_hub_and_password(desktop):
 
 def test_split_ui(desktop, tmp_path, monkeypatch):
     source = tmp_path / "Tài liệu.pdf"
-    with pymupdf.open() as doc:
-        for n in range(4):
-            doc.new_page().insert_text((40, 50), str(n + 1))
-        doc.save(source)
+    doc = PdfWriter()
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+    })
+    for n in range(4):
+        page = doc.add_blank_page(width=400, height=500)
+        page["/Resources"][NameObject("/Font")] = DictionaryObject({NameObject("/F1"): font})
+        content = DecodedStreamObject()
+        content.set_data(f"BT /F1 12 Tf 40 450 Td ({n + 1}) Tj ET".encode())
+        page.replace_contents(content)
+    doc.write(source)
     original = source.read_bytes()
     window = desktop("split")
     window.load([str(source)])
@@ -78,8 +88,7 @@ def test_split_ui(desktop, tmp_path, monkeypatch):
     assert len(window.list.selectedItems()) == 3
     target = tmp_path / "Kết quả.pdf"
     run_to(window, target, monkeypatch)
-    with pymupdf.open(target) as doc:
-        assert [p.get_text().strip() for p in doc] == ["4", "1", "2"]
+    assert [page.extract_text().strip() for page in PdfReader(target).pages] == ["4", "1", "2"]
     assert source.read_bytes() == original
 
 

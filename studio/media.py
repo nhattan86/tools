@@ -1,4 +1,4 @@
-"""Local video processing, capture and restricted public video downloads."""
+"""Local capture, video editing and size-limited compression."""
 
 import math
 import os
@@ -10,12 +10,9 @@ from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
-from urllib.parse import urlsplit
-from urllib.request import BaseHandler
 from uuid import uuid4
 
 import cv2
-import imageio_ffmpeg
 import numpy as np
 
 
@@ -31,7 +28,7 @@ def _rect(region, width, height):
 
 
 def _encode(args, output, progress, frames=0):
-    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-loglevel", "error",
+    cmd = [ffmpeg(), "-nostdin", "-loglevel", "error",
            "-progress", "pipe:1", *args, "-movflags", "+faststart", str(output)]
     with (output.parent / "encode.log").open("w+b") as log:
         with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=log,
@@ -232,75 +229,48 @@ def _record(tool, output, opts, progress, interval):
             output, progress)
 
 
-class VideoRequestGuard(BaseHandler):
-    """urllib processes these checks on every request, including redirects."""
-    handler_order = 100
-    domains = ("youtube.com", "youtu.be", "googlevideo.com", "ytimg.com",
-               "youtubei.googleapis.com", "youtube-nocookie.com",
-               "facebook.com", "fb.watch", "fbcdn.net", "fbsbx.com")
-
-    def https_request(self, request):
-        parts = urlsplit(request.full_url)
-        host = parts.netloc.lower()
-        if (parts.scheme != "https" or not re.fullmatch(r"[a-z0-9.-]+", host)
-                or not any(host == d or host.endswith("." + d) for d in self.domains)):
-            raise ValueError("Unexpected video download URL.")
-        return request
-
-    http_request = ftp_request = https_request
+def ffmpeg():
+    """Resolve an external installation, never a program beside an input file."""
+    custom = os.environ.get("FFMPEG_EXE")
+    if custom:
+        if Path(custom).is_absolute() and Path(custom).is_file():
+            return custom
+        raise FileNotFoundError("FFMPEG_EXE must point to an installed FFmpeg executable.")
+    for directory in os.get_exec_path():
+        if not Path(directory).is_absolute():
+            continue
+        exe = Path(directory) / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")
+        if exe.is_file() and os.access(exe, os.X_OK):
+            return str(exe)
+    raise FileNotFoundError("Install FFmpeg and add it to PATH, or set FFMPEG_EXE.")
 
 
-def _video_client(settings):
-    from yt_dlp import YoutubeDL
-    from yt_dlp.networking._urllib import UrllibRH
-
-    class RestrictedRH(UrllibRH):
-        _SUPPORTED_URL_SCHEMES = ("https",)
-
-        def _create_instance(self, *args, **kwargs):
-            opener = super()._create_instance(*args, **kwargs)
-            opener.add_handler(VideoRequestGuard())
-            return opener
-
-    class RestrictedClient(YoutubeDL):
-        def build_request_director(self, handlers, preferences=None):
-            return super().build_request_director([RestrictedRH])
-
-    return RestrictedClient(settings)
-
-
-def _download(url, folder, opts, progress):
-    parts = urlsplit(url)
-    playlist = opts.get("playlist") is True
-    hosts = {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be",
-             "facebook.com", "www.facebook.com", "m.facebook.com", "fb.watch"}
-    if (parts.scheme != "https" or parts.netloc.lower() not in hosts or
-            any(c.isspace() or c == chr(92) or ord(c) < 32 for c in url)):
-        raise ValueError("Provide a YouTube or Facebook HTTPS link.")
-    if not playlist and parts.path.rstrip("/").lower() == "/playlist":
-        raise ValueError("Enable playlist download first.")
-
-    def hook(state):
-        total = state.get("total_bytes") or state.get("total_bytes_estimate")
-        progress(min(99, int(100 * state.get("downloaded_bytes", 0) / total)) if total else 0)
-
-    settings = {
-        "paths": {"home": str(folder.resolve())},
-        "outtmpl": "%(title).100s [%(id)s].%(ext)s",
-        "restrictfilenames": True, "windowsfilenames": True, "overwrites": False,
-        "continuedl": False, "noplaylist": not playlist,
-        "playlist_items": None if playlist else "1",
-        "allowed_extractors": ["Youtube.*", "Facebook.*"],
-        "progress_hooks": [hook], "socket_timeout": 15,
-        "quiet": True, "cachedir": False,
-        "ffmpeg_location": imageio_ffmpeg.get_ffmpeg_exe(),
-        # Keep network I/O in the guarded client. FFmpeg only merges local files.
-        "format": ("bestvideo[protocol=https][ext=mp4]+bestaudio[protocol=https][ext=m4a]"
-                   "/best[protocol=https][ext=mp4]/best[protocol=https]"),
-    }
-    with _video_client(settings) as downloader:
-        if downloader.download([url]):
-            raise RuntimeError("Video download failed.")
+def _compress_video(source, output, opts, progress):
+    limit = int(float(opts["mb"]) * 1_000_000)
+    with ExitStack() as stack:
+        video = _open_video(stack, source)
+        fps = video.get(cv2.CAP_PROP_FPS)
+        frames = video.get(cv2.CAP_PROP_FRAME_COUNT)
+    if not (fps > 0 and frames > 0 and limit > 0):
+        raise ValueError("Invalid duration or size limit.")
+    duration = frames / fps
+    # Budget for audio and container overhead. Verify the actual file before publishing.
+    bitrate = min(30_000_000, int(limit * 7.55 / duration) - 100_000)
+    for attempt in range(3):
+        if bitrate < 32000:
+            break
+        candidate = output.with_name(f"encode-{attempt}.mp4")
+        args = ["-i", source, "-map", "0:v:0", "-map", "0:a:0?", "-map_metadata", "-1",
+                "-map_chapters", "-1", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "23", "-maxrate", str(bitrate),
+                "-bufsize", str(bitrate), "-c:a", "aac", "-b:a", "96k"]
+        _encode(args, candidate, progress, frames)
+        actual = candidate.stat().st_size
+        if actual <= limit:
+            candidate.replace(output)
+            return
+        bitrate = int(bitrate * .8 * limit / actual)
+    raise ValueError("Cannot fit this video within the limit. Choose a larger size.")
 
 
 def _publish_new(path, target):
@@ -316,13 +286,11 @@ def run(tool, sources, dest, opts, progress):
     interval = float(opts.get("interval", 1)) if tool == "frames" else 1
     if not math.isfinite(interval) or interval <= 0:
         raise ValueError("Choose a positive interval.")
-    if tool in ("frames", "download"):
+    if tool == "frames":
         output.mkdir(exist_ok=True, parents=True)
         with TemporaryDirectory(dir=output) as temp:
             folder = Path(temp)
-            if tool == "download":
-                _download(sources[0], folder, opts, progress)
-            elif sources:
+            if sources:
                 _frames(sources[0], folder, interval, progress)
             else:
                 _record(tool, folder, opts, progress, interval)
@@ -333,13 +301,15 @@ def run(tool, sources, dest, opts, progress):
                     raise FileExistsError(path.name)
             for path in files:
                 _publish_new(path, output / path.name)
-    elif tool in ("mask", "camera", "screen"):
+    elif tool in ("mask", "camera", "screen", "videocompress"):
         if sources and Path(sources[0]).resolve() == output.resolve():
             raise ValueError("Choose an output different from the source.")
         output.parent.mkdir(exist_ok=True, parents=True)
         with TemporaryDirectory(dir=output.parent) as temp:
             staged = Path(temp) / "result.mp4"
-            if tool == "mask":
+            if tool == "videocompress":
+                _compress_video(sources[0], staged, opts, progress)
+            elif tool == "mask":
                 _mask(sources[0], staged, opts, progress)
             else:
                 _record(tool, staged, opts, progress, interval)

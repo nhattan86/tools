@@ -46,21 +46,23 @@ from PySide6.QtWidgets import (
 from .art import fill, artwork, Canvas
 from .words import LANGS, CODES, data
 
-TOOLS = "pdfimages imgpdf split compress convert blur cutout mask frames camera screen download password".split()
-GROUPS = ["PDF", "images", "video", "password"]
-MEDIA = TOOLS[7:12]
-FILES = TOOLS[:9]
-BATCH = ("pdfimages", "frames", "download")
+from .catalog import TOOLS, GROUPS, TAGS, NEW, group
+
+MEDIA = {"mask", "camera", "screen", "frames"}
+FILES = {
+    "split",
+    "pdfimages",
+    "compress",
+    "imgpdf",
+    "convert",
+    "blur",
+    "cutout",
+    "frames",
+    "mask",
+}
+BATCH = ("pdfimages", "frames")
 REGIONS = ("blur", "mask", "screen")
 LIVE = ("camera", "screen")
-TAGS = "PDF → PNG|JPG → PDF|PDF / 01|PDF ↓|PNG · WEBP|FX / IMG|PNG α|FX / MP4|MP4 → JPG|CAM|REC|HTTPS|A–Z  0–9".split(
-    "|"
-)
-
-
-def group(tool):
-    i = TOOLS.index(tool)
-    return 0 if i < 4 else 1 if i < 7 else 2 if i < 12 else 3
 
 
 class Job(QThread):
@@ -136,7 +138,9 @@ class Window(QMainWindow):
         self.setWindowIcon(QIcon(artwork(0)))
         self.resize(1120, 760)
         self.setMinimumSize(920, 660)
-        self.setAcceptDrops(tool in FILES)
+        self.setAcceptDrops(
+            tool in FILES or tool in NEW - {"picker", "clipboard", "capture"}
+        )
         self.bg = Backdrop()
         self.setCentralWidget(self.bg)
         self.layout_main = QVBoxLayout(self.bg)
@@ -163,7 +167,7 @@ class Window(QMainWindow):
         self.progress.setFixedWidth(160)
         self.progress.hide()
         self.footer.addWidget(self.progress)
-        label(self.footer, "TOOLS STUDIO    /    0.1.0", "muted")
+        label(self.footer, "TOOLS STUDIO    /    2.0.0", "muted")
         self.translate(self.lang)
         self.theme.currentIndexChanged.connect(self.style)
         QApplication.styleHints().colorSchemeChanged.connect(self.style)
@@ -183,7 +187,7 @@ class Window(QMainWindow):
 
     def translate(self, index):
         saved = None
-        if self.tool and hasattr(self, "fields"):
+        if self.tool and self.tool not in NEW and hasattr(self, "fields"):
             saved = {
                 k: w.isChecked() if isinstance(w, QCheckBox) else w.value()
                 for k, w in self.fields.items()
@@ -191,7 +195,7 @@ class Window(QMainWindow):
             regions, color = self.canvas.regions.copy(), self.color
             values = {
                 k: getattr(self, k).text()
-                for k in ("pages", "url", "secret")
+                for k in ("pages", "secret")
                 if hasattr(self, k)
             }
             fmt = self.formats.currentIndex() if hasattr(self, "formats") else None
@@ -214,13 +218,18 @@ class Window(QMainWindow):
         if hasattr(self, "timer"):
             self.timer.stop()
         old = self.body
+        old.hide()
         self.body = QWidget()
         self.layout_main.replaceWidget(old, self.body)
         old.deleteLater()
         self.content = QVBoxLayout(self.body)
         self.content.setContentsMargins(0, 0, 0, 0)
         self.content.setSpacing(16)
-        if self.tool:
+        if self.tool in NEW:
+            from .panels import build
+
+            build(self, getattr(self, "panel", None))
+        elif self.tool:
             self.editor()
             if saved is not None:
                 for k, v in saved.items():
@@ -279,14 +288,14 @@ class Window(QMainWindow):
         QLabel#title {{font: 700 25pt 'Segoe UI';letter-spacing:-1px;}}
         QLabel#muted {{color:{dim};font: 600 9pt 'Segoe UI';}}
         QLabel#tag {{color:{accent};font: 700 10pt 'Segoe UI';}}
-        QPushButton,QComboBox,QLineEdit,QSpinBox,QDoubleSpinBox,QListWidget,QFrame#panel {{
+        QPushButton,QComboBox,QLineEdit,QSpinBox,QDoubleSpinBox,QListWidget,QPlainTextEdit,QFrame#panel {{
             background:{panel}; border:1px solid {border};border-radius:12px;padding:9px 14px;}}
         QPushButton:hover,QPushButton:focus,QLineEdit:focus,QComboBox:hover {{background:{hover};border-color:{accent};}}
         QPushButton:disabled {{color:{dim};}}
         QPushButton#primary,QPushButton:checked {{background:#63e2c8;color:#092932;font-weight:700;border:1px solid #99f5df;}}
         QPushButton#primary:hover {{background:#95ffdc;}}
         QPushButton#tile {{border-radius:19px;text-align:left;padding:0;}}
-        QLabel#card {{font:600 12pt 'Segoe UI';}}
+        QLabel#card {{font:600 10.5pt 'Segoe UI';}}
         QScrollArea {{border:0;background:transparent;}}
         QScrollArea > QWidget > QWidget {{background:transparent;}}
         QListWidget::item:selected {{background:#28685e;color:white;border-radius:6px;}}
@@ -317,7 +326,7 @@ class Window(QMainWindow):
         scroll.setWidget(board)
         self.grid = QGridLayout(board)
         self.grid.setContentsMargins(0, 0, 6, 0)
-        self.grid.setSpacing(12)
+        self.grid.setSpacing(9)
         self.grid.setAlignment(Qt.AlignTop)
         self.tiles = []
         for i, tool in enumerate(TOOLS):
@@ -325,16 +334,16 @@ class Window(QMainWindow):
             tile = QPushButton()
             tile.setObjectName("tile")
             tile.setCursor(Qt.PointingHandCursor)
-            tile.setMinimumHeight(106)
+            tile.setMinimumHeight(72)
             tile.setAccessibleName(self.t(tool))
             tile.clicked.connect(lambda checked=False, t=tool: self.launch(t))
-            v = QVBoxLayout(tile)
-            v.setContentsMargins(15, 6, 12, 12)
-            v.setSpacing(0)
-            line = row(v)
-            label(line, "").setPixmap(artwork(g, 48))
-            line.addStretch()
-            label(line, TAGS[i], "muted")
+            horizontal = QHBoxLayout(tile)
+            horizontal.setContentsMargins(10, 6, 8, 6)
+            label(horizontal, "").setPixmap(artwork(g, 38))
+            v = QVBoxLayout()
+            v.setSpacing(1)
+            horizontal.addLayout(v, 1)
+            label(v, TAGS[i], "muted")
             title = label(v, self.t(tool), "card")
             title.setWordWrap(True)
             for child in tile.findChildren(QLabel):
@@ -362,7 +371,7 @@ class Window(QMainWindow):
                 n += 1
         for i in range(4):
             self.grid.setColumnStretch(i, 1)
-        self.status.setText(f"{n:02}   /   13")
+        self.status.setText(f"{n:02}   /   24")
 
     def launch(self, key):
         tool = Window(key, self.prefs)
@@ -458,16 +467,6 @@ class Window(QMainWindow):
                 self.check("system", self.t("auto") + " · Audio")
             if t != "screen":
                 self.number("device", "Camera ID", 0, 20, 0)
-        if t == "download":
-            self.url = QLineEdit()
-            self.url.setPlaceholderText("YouTube / Facebook · https://")
-            self.side.addWidget(self.url)
-            self.check("playlist", self.t("playlist"))
-            self.check("history", self.t("history"))
-            self.history = QComboBox()
-            self.history.addItems(self.prefs.value("history", [], type=list))
-            self.history.setPlaceholderText(self.t("history"))
-            self.side.addWidget(self.history)
         if t == "password":
             self.canvas.hide()
             self.secret = QLineEdit()
@@ -563,7 +562,9 @@ class Window(QMainWindow):
             e.acceptProposedAction()
 
     def dropEvent(self, e):
-        if self.tool in FILES and not self.busy():
+        if self.tool in NEW and not self.busy():
+            self.panel.load([u.toLocalFile() for u in e.mimeData().urls()])
+        elif self.tool in FILES and not self.busy():
             self.load([u.toLocalFile() for u in e.mimeData().urls()])
 
     def load(self, files):
@@ -577,11 +578,10 @@ class Window(QMainWindow):
             self.list.clear()
         try:
             if t in ("split", "pdfimages", "compress"):
-                import pymupdf
-                from .documents import PDF_LOCK
+                from .pdf import open_pdf
 
-                with PDF_LOCK, pymupdf.open(files[0]) as doc:
-                    if doc.needs_pass or not len(doc):
+                with open_pdf(files[0]) as doc:
+                    if not len(doc):
                         raise ValueError("PDF · Password required")
                     if t != "compress":
                         self.pages.clear()
@@ -611,10 +611,9 @@ class Window(QMainWindow):
             self.timer.stop()
             return
         try:
-            import pymupdf
-            from .documents import PDF_LOCK
+            from .pdf import open_pdf
 
-            with PDF_LOCK, pymupdf.open(self.sources[0]) as doc:
+            with open_pdf(self.sources[0]) as doc:
                 for i in range(self.thumb, min(self.thumb + 4, len(doc))):
                     self.list.item(i).setIcon(QIcon(self.page(doc[i], 90)))
                     self.list.doItemsLayout()
@@ -625,25 +624,20 @@ class Window(QMainWindow):
 
     @staticmethod
     def page(page, size):
-        import pymupdf
+        from .pdf import render
+        from PIL.ImageQt import ImageQt
 
-        scale = size / max(page.rect.width, page.rect.height)
-        pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
-        return QPixmap.fromImage(
-            QImage(
-                pix.samples, pix.width, pix.height, pix.stride, QImage.Format_RGB888
-            ).copy()
-        )
+        image = render(page, size)
+        return QPixmap.fromImage(ImageQt(image.convert("RGBA")).copy())
 
     def preview_row(self, i):
         if i < 0 or not self.sources:
             return
         try:
             if self.tool in ("split", "compress", "pdfimages"):
-                import pymupdf
-                from .documents import PDF_LOCK
+                from .pdf import open_pdf
 
-                with PDF_LOCK, pymupdf.open(self.sources[0]) as doc:
+                with open_pdf(self.sources[0]) as doc:
                     pix = self.page(doc[i], 1080)
             elif self.tool in MEDIA:
                 import cv2
@@ -719,8 +713,6 @@ class Window(QMainWindow):
                 self.problem(str(e))
             return
         sources = self.sources.copy()
-        if t == "download":
-            sources = [self.url.text().strip()]
         if opts.get("webcam"):
             sources = []
         if t in FILES and not sources and not opts.get("webcam"):
@@ -758,6 +750,18 @@ class Window(QMainWindow):
                 ):
                     return
                 opts["download"] = True
+        if t in LIVE or opts.get("webcam"):
+            if (
+                QMessageBox.question(
+                    self,
+                    self.t(t),
+                    self.t("consent"),
+                    QMessageBox.Yes | QMessageBox.No,
+                    QMessageBox.No,
+                )
+                != QMessageBox.Yes
+            ):
+                return
         if t in BATCH:
             dest = QFileDialog.getExistingDirectory(self, self.t("save"))
         else:
@@ -804,19 +808,6 @@ class Window(QMainWindow):
             if t == "compress":
                 self.info.setText(
                     f"{Path(sources[0]).stat().st_size:,} B   →   {Path(path).stat().st_size:,} B"
-                )
-            if t == "download" and opts["history"]:
-                from urllib.parse import urlsplit
-
-                url = urlsplit(sources[0])
-                value = url.hostname + " · " + date.today().isoformat()
-                self.history.insertItem(0, value)
-                self.prefs.setValue(
-                    "history",
-                    [
-                        self.history.itemText(i)
-                        for i in range(min(20, self.history.count()))
-                    ],
                 )
             if t in ("convert", "blur", "cutout"):
                 self.canvas.image = QPixmap(path)
@@ -919,13 +910,15 @@ class Window(QMainWindow):
             e.ignore()
             self.status.setText(self.t("stop"))
         else:
+            if self.tool == "clipboard":
+                self.panel.reset()
             e.accept()
 
     def settings(self):
         d = QDialog(self)
         d.setWindowTitle(self.t("settings"))
         layout = QVBoxLayout(d)
-        label(layout, "Tools Studio   /   0.1.0", "brand")
+        label(layout, "Tools Studio   /   2.0.0", "brand")
         for k, name in [
             ("motion", "motion"),
             ("glass", "Liquid Glass"),

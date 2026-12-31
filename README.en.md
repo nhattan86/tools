@@ -4,19 +4,17 @@
 
 <p align="center"><a href="docs/media/demo.mp4">Watch the demo</a></p>
 
-# Tools Studio
+# Tools Studio 2.0
 
-Launch **Studio.exe** to browse 13 Windows utilities or open any one directly. For example, drop a document into **split.exe**, enter `4,1-2` and save. The new PDF contains pages 4, 1 and 2 in that order.
+**24 Windows x64 utilities in one installation.** Open `Studio.exe` to search, or launch any tool directly. To send three PDFs as one attachment, open `merge.exe`, drop the documents into the window, drag them into order and select **Start**.
 
-<p align="center"><img width="880" src="docs/media/pages.png" alt="Six PDF page previews with pages 1, 3, 4 and 5 selected"></p>
+<p align="center"><img width="860" src="docs/media/pages.png" alt="Three PDFs in the merge queue"></p>
 
-## Getting started
+## Get started
 
-Version 0.1.0 is a preview for Windows 10 and 11 x64. This branch includes the source and demo. There is no signed public release yet.
+**From a built ZIP** — Extract the full archive to a new folder. Run `Install.exe` to create per-user Start menu shortcuts, or run any launcher directly from the extracted directory. Keep `_internal` and its companion files together. Version 2.0 removes the online video downloader. The installer disables its former launcher and shortcut during upgrades.
 
-**From a built ZIP** — Extract the entire archive into a new folder. Run `Install.exe` for per-user Start menu shortcuts or open an EXE directly. Keep `_internal` and the other files together.
-
-**From source** — Use Python 3.11 x64 in PowerShell at the repository root.
+**From source** — Use Python 3.11 x64 on Windows 10 or 11. Open PowerShell at the project root.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -24,39 +22,75 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe launch.py
 ```
 
-For one tool, append its filename without the extension, as in `launch.py split`. The original standalone scripts remain at the root for reference.
+Append a tool name without the extension to run it directly, for example `.\.venv\Scripts\python.exe launch.py qr`. Earlier standalone scripts at the root are retained for reference.
+
+### Optional dependencies
+
+- **OCR** needs [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html) with the `vie` and `eng` language data. Add it to PATH or set `TESSERACT_EXE` to the absolute path of `tesseract.exe`. Verify with `tesseract --list-langs`.
+- **MP4 export** for compression, masking, webcam or screen recording needs [FFmpeg](https://ffmpeg.org/download.html) with libx264 and AAC. Add it to PATH or set `FFMPEG_EXE` to the absolute path of `ffmpeg.exe`. Check with `ffmpeg -version`.
+- **Recording** requires the relevant device permissions. System sound needs WASAPI loopback. Obtain permission and any necessary consent before recording.
 
 ## Launcher guide
 
-| Executable | Task |
-| --- | --- |
-| `pdfimages.exe` | Render selected pages at a chosen DPI as PNG or JPEG. Leave the range blank for all pages. |
-| `imgpdf.exe` | Drag images into order and combine them into one PDF. |
-| `split.exe` | Select thumbnails or enter page ranges. An empty selection exports all pages. |
-| `compress.exe` | Optimize a PDF and compare sizes. Already optimized files may stay the same size. |
-| `convert.exe` | Convert to PNG, JPEG, WebP, BMP or TIFF. |
-| `blur.exe` | Draw multiple regions and apply blur or a solid color. |
-| `cutout.exe` | Export a transparent PNG. The first use prompts for a 4.6 MB U²-Net model download. |
-| `mask.exe` | Cover stationary areas throughout a video while retaining audio. |
-| `frames.exe` | Save JPEGs at an interval in seconds from a video or webcam. |
-| `camera.exe` | Choose a camera index and frame rate. Stop to finalize the MP4. |
-| `screen.exe` | Select an area of the primary display or explicitly select the full display. Mic and system audio are optional. |
-| `download.exe` | Save authorized YouTube or Facebook videos over HTTPS. Playlists are opt-in. |
-| `password.exe` | Generate passwords with selected character groups. Clipboard history may retain copied values. |
+<p align="center"><img width="49%" src="docs/media/qr.png" alt="Create a QR code"> <img width="49%" src="docs/media/clean.png" alt="Remove image metadata"></p>
+
+### PDF & OCR
+
+| EXE | Task | How to use |
+| --- | --- | --- |
+| `merge.exe` | Merge PDFs | Add at least two PDFs, drag them into order and choose a new filename. |
+| `split.exe` | Extract pages | Select thumbnails or type `4,1-2` to export pages 4, 1 and 2 in that order. Blank means all. |
+| `pdfimages.exe` | PDF to images | Select pages, DPI and PNG or JPEG. |
+| `imgpdf.exe` | Images to PDF | Drag the images into order before saving. |
+| `compress.exe` | Compress PDF | Compare sizes after optimization. Already optimized files may stay the same size. |
+| `ocr.exe` | OCR | Extract text from PDFs or photos into TXT. Choose Vietnamese, English or both. Requires Tesseract. |
+
+### Images
+
+| EXE | Task | How to use |
+| --- | --- | --- |
+| `imgcompress.exe` | Batch image compression | Choose JPEG quality. Transparent areas use a white background. |
+| `clean.exe` | Strip image metadata | Write PNG copies without EXIF or GPS and preserve the originals. |
+| `convert.exe` | Convert images | Choose PNG, JPEG, WebP, BMP or TIFF. |
+| `blur.exe` | Mask images | Select multiple areas. Use a solid fill for full coverage. |
+| `cutout.exe` | Remove background | Export a transparent PNG. First use asks to download a 4.6 MB U²-Net model. |
+| `picker.exe` | Pick colors | Click a pixel in an image or use the color dialog to get HEX and RGB. |
+
+### Video & capture
+
+| EXE | Task | How to use |
+| --- | --- | --- |
+| `videocompress.exe` | Compress video | Set a size cap in MB. Increase it if the encoder cannot meet the target. |
+| `mask.exe` | Mask video | Blur or fill fixed regions and retain audio. Masks do not track moving subjects. |
+| `frames.exe` | Extract frames | Save JPEGs at a chosen interval from a file or webcam. |
+| `camera.exe` | Record webcam | Choose a camera and frame rate. Stop to finalize the MP4. |
+| `screen.exe` | Screen recorder | Select a region or the entire primary screen. Mic and system audio are separate options. |
+| `capture.exe` | Screenshot | Capture the primary screen, type a caption and click to add numbered labels. Save as PNG. |
+
+### Utilities
+
+| EXE | Task | How to use |
+| --- | --- | --- |
+| `qr.exe` | QR Studio | Create text or Wi-Fi QR codes. Decode an image without opening a link. |
+| `rename.exe` | Batch rename | Try `Photo_{n:03d}`. Review and confirm before renaming the original files. |
+| `duplicates.exe` | Find duplicate files | Compare content with SHA-256. Results are read-only. |
+| `docconvert.exe` | Document conversion | Extract text from TXT, Markdown, HTML or DOCX into TXT or DOCX. Complex formatting is not preserved. |
+| `clipboard.exe` | Clipboard | Add up to 20 text snippets manually. Closing the window clears the in-memory list. |
+| `password.exe` | Password generator | Choose length and character groups. System clipboard history may retain copied values. |
+
+## Appearance and privacy
 
 <p align="center"><img width="49%" src="docs/media/studio.png" alt="Dark theme"> <img width="49%" src="docs/media/light.png" alt="Light theme"></p>
 
-Select light, dark or system appearance and choose from 12 interface languages. Settings include transparency and motion controls. Some technical messages are in English.
+Choose from 12 interface languages and light, dark or system appearance. Settings include motion and transparency controls. Some technical errors appear in English.
 
-## Privacy and limitations
+Files are processed locally. Background removal downloads a model with permission. This build has no production OTA trust root, so live updates remain disabled. See the [signed update guide in Vietnamese](docs/updates.md).
 
-Processing runs locally. Network features include the optional model download, video retrieval and release checks. Optional local download history records a domain and date. Use a solid fill for sensitive details and inspect every frame and the audio before sharing. Static regions do not follow moving objects.
-
-Check Windows device permissions and the default audio device if recording fails. System sound requires WASAPI loopback. Sign-in challenges, service changes and streams available only through HLS/DASH may prevent downloads.
-
-The updater rejects requests without a trusted root. This preview ships without a production root. See the [signed update guide in Vietnamese](docs/updates.md).
+**Before sharing**, review visible text and audio. Removing EXIF does not hide details in the image itself. Anyone scanning a Wi-Fi QR code can read its credentials. Keep secrets out of clipboard lists.
 
 ## Verify and build
+
+Install FFmpeg before running video tests. Build in a fresh Python environment to avoid packaging unrelated libraries. The installer uses the Windows .NET Framework C# compiler.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -64,4 +98,8 @@ The updater rejects requests without a trusted root. This preview ships without 
 .\packaging\build.ps1
 ```
 
-The build uses PyInstaller and the Windows .NET Framework C# compiler. It produces `dist/ToolsStudio-0.1.0-windows-x64.zip` and refuses to overwrite an earlier archive. Automated tests use generated fixtures and simulated devices. Check real devices and a clean Windows installation, review third-party licenses and sign the binaries before distribution.
+Output goes to `dist/ToolsStudio-2.0.0-windows-x64.zip`. The build tests installation in a temporary directory and refuses to overwrite an existing ZIP. Automated tests use generated fixtures and simulated devices.
+
+## License
+
+Original project code uses [Apache-2.0](LICENSE). See [NOTICE](NOTICE) and [third-party terms](docs/third-party.md). The Windows package is unsigned. Before public binary distribution, provide corresponding source access for LGPL components and check applicable codec rights.

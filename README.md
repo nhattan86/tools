@@ -4,18 +4,17 @@
 
 <p align="center"><a href="docs/media/demo.mp4">Video giới thiệu 30 giây</a> · <a href="docs/updates.md">Cập nhật có chữ ký</a></p>
 
-# Tools Studio
+# Tools Studio 2.0
 
-Bạn chỉ cần lấy ba trang từ một tập PDF? Mở **split.exe**, thả tệp vào cửa sổ, gõ `4,1-2` và lưu. Bản mới sẽ có trang 4, 1, 2 theo đúng thứ tự đó. Nếu muốn tìm một công cụ khác, mở **Studio.exe** và gõ tên tác vụ bằng tiếng Việt hoặc tiếng Anh.
+**24 tiện ích cho Windows x64, dùng chung một bộ cài.** Mở `Studio.exe` để tìm theo tên, hoặc chạy thẳng từng tiện ích. Ví dụ, để gửi ba bản PDF thành một tệp, mở `merge.exe`, kéo các tài liệu vào cửa sổ, xếp lại thứ tự và bấm **Bắt đầu**.
 
-<p align="center"><img width="900" src="docs/media/pages.png" alt="Chọn trang 1, 3, 4 và 5 từ sáu hình thu nhỏ trong công cụ Tách trang PDF"></p>
+<p align="center"><img width="860" src="docs/media/pages.png" alt="Ba tài liệu đã được xếp thứ tự trong cửa sổ Ghép PDF"></p>
 
-## Chạy trên Windows x64
+## Bắt đầu
 
-**Bản xem trước 0.1.0.** Nhánh này cung cấp mã nguồn và video. Bộ cài có thể dựng tại máy theo hướng dẫn bên dưới. Hiện chưa có bản phát hành công khai đã ký.
+**Có bản ZIP** — Giải nén toàn bộ vào thư mục mới. Chạy `Install.exe` để tạo lối mở trong Start cho tài khoản hiện tại. Cũng có thể chạy trực tiếp trong thư mục giải nén. Giữ nguyên `_internal` và các tệp đi kèm. Bản 2.0 bỏ chức năng tải video từ mạng. Khi nâng cấp bằng bộ cài, lối mở cũ của chức năng này được vô hiệu hóa.
 
-- **Có bộ ZIP** — Giải nén toàn bộ vào một thư mục mới. Chạy `Install.exe` để thêm Studio và 13 lối mở vào Start cho tài khoản Windows hiện tại. Để chạy trực tiếp, mở `Studio.exe` hoặc một EXE trong bảng. Giữ nguyên thư mục `_internal` và các tệp đi kèm.
-- **Có mã nguồn** — Dùng Python 3.11 x64 trên Windows 10 hoặc 11. Mở PowerShell trong thư mục dự án và chạy các lệnh sau.
+**Chạy từ mã nguồn** — Dùng Python 3.11 x64 trên Windows 10 hoặc 11. Mở PowerShell tại thư mục dự án.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -23,40 +22,75 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe launch.py
 ```
 
-Mở riêng một tiện ích bằng cách thêm tên EXE bỏ phần mở rộng, ví dụ `.\.venv\Scripts\python.exe launch.py split`. Các script Python cũ ở thư mục gốc được giữ để đối chiếu. Ứng dụng mới bắt đầu từ `launch.py`.
+Để mở riêng một công cụ, thêm tên không có đuôi EXE, ví dụ `.\.venv\Scripts\python.exe launch.py qr`. Các script cũ ở thư mục gốc chỉ dùng để tham khảo.
 
-## Chọn đúng công cụ
+### Cần cài gì thêm?
 
-| Mở trực tiếp | Công việc | Mẹo sử dụng |
+- **OCR** cần [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html) cùng dữ liệu `vie` và `eng`. Thêm chương trình vào PATH hoặc đặt `TESSERACT_EXE` thành đường dẫn tuyệt đối đến `tesseract.exe`. Kiểm tra bằng `tesseract --list-langs`.
+- **Xuất MP4** khi nén, che vùng, quay webcam hoặc màn hình cần [FFmpeg](https://ffmpeg.org/download.html) có libx264 và AAC. Thêm vào PATH hoặc đặt `FFMPEG_EXE` thành đường dẫn tuyệt đối đến `ffmpeg.exe`. Kiểm tra bằng `ffmpeg -version`.
+- **Quay hình** cần quyền thiết bị tương ứng. Ghi âm hệ thống cần WASAPI loopback. Chỉ ghi khi có quyền và sự đồng ý cần thiết.
+
+## Chọn công cụ
+
+<p align="center"><img width="49%" src="docs/media/qr.png" alt="Tạo mã QR"> <img width="49%" src="docs/media/clean.png" alt="Loại metadata ảnh"></p>
+
+### PDF & OCR
+
+| EXE | Tác vụ | Cách dùng |
 | --- | --- | --- |
-| `pdfimages.exe` | PDF sang ảnh | Chọn trang, DPI và PNG hoặc JPEG. Để trống ô trang để xuất toàn bộ. |
-| `imgpdf.exe` | Ảnh sang PDF | Chọn nhiều ảnh và kéo để đổi thứ tự trước khi lưu. |
-| `split.exe` | Tách PDF | Chọn hình thu nhỏ hoặc nhập dải trang. Để trống sẽ lấy tất cả. |
-| `compress.exe` | Nén PDF | So sánh số byte trước và sau. Nếu tệp đã tối ưu, kích thước có thể giữ nguyên. |
-| `convert.exe` | Đổi định dạng ảnh | Chọn PNG, JPEG, WebP, BMP hoặc TIFF. JPEG không giữ nền trong suốt. |
-| `blur.exe` | Làm mờ ảnh | Kéo để chọn từng vùng. Chọn màu đặc khi cần che kín. |
-| `cutout.exe` | Tách nền | Xuất PNG trong suốt. Lần đầu cần xác nhận tải mô hình U²-Net nhỏ khoảng 4,6 MB. |
-| `mask.exe` | Che vùng video | Vùng cố định suốt video, giữ âm thanh. Kiểm tra lại nếu vật thể di chuyển. |
-| `frames.exe` | Trích khung hình | Chọn video hoặc webcam và khoảng cách giữa hai ảnh tính bằng giây. |
-| `camera.exe` | Ghi webcam | Chọn số camera và tốc độ khung hình. Dừng để hoàn tất MP4. |
-| `screen.exe` | Quay màn hình | Khoanh vùng trên sơ đồ màn hình chính hoặc chọn toàn màn hình chính. Mic và âm thanh hệ thống bật riêng. |
-| `download.exe` | Tải video | Chỉ dùng liên kết HTTPS YouTube hoặc Facebook mà bạn có quyền tải. Danh sách phát cần bật riêng. |
-| `password.exe` | Tạo mật khẩu | Chọn độ dài và nhóm ký tự. Chỉ sao chép khi cần vì lịch sử clipboard có thể giữ nội dung. |
+| `merge.exe` | Ghép PDF | Thêm từ hai PDF, kéo để xếp thứ tự, rồi chọn tên tệp mới. |
+| `split.exe` | Tách trang | Chọn hình thu nhỏ hoặc gõ `4,1-2` để lấy trang 4, 1, 2 theo thứ tự đó. Để trống để lấy tất cả. |
+| `pdfimages.exe` | PDF sang ảnh | Chọn trang, DPI và PNG hoặc JPEG. |
+| `imgpdf.exe` | Ảnh sang PDF | Kéo ảnh để sắp xếp trước khi lưu. |
+| `compress.exe` | Nén PDF | So sánh số byte sau khi tối ưu. Tệp đã tối ưu có thể giữ nguyên kích thước. |
+| `ocr.exe` | Nhận dạng chữ | Trích văn bản từ PDF hoặc ảnh ra TXT. Chọn tiếng Việt, Anh hoặc cả hai. Cần Tesseract. |
 
-## Không gian làm việc
+### Hình ảnh
 
-<p align="center"><img width="49%" src="docs/media/studio.png" alt="Studio ở chế độ tối"> <img width="49%" src="docs/media/light.png" alt="Studio ở chế độ sáng"></p>
+| EXE | Tác vụ | Cách dùng |
+| --- | --- | --- |
+| `imgcompress.exe` | Nén ảnh hàng loạt | Chọn chất lượng JPEG. Vùng trong suốt chuyển thành nền trắng. |
+| `clean.exe` | Xóa metadata ảnh | Xuất bản sao PNG đã bỏ EXIF và GPS, giữ nguyên tệp gốc. |
+| `convert.exe` | Đổi định dạng ảnh | Chọn PNG, JPEG, WebP, BMP hoặc TIFF. |
+| `blur.exe` | Làm mờ ảnh | Khoanh nhiều vùng. Dùng màu đặc để che kín. |
+| `cutout.exe` | Tách nền | Lưu PNG trong suốt. Lần đầu cần xác nhận tải mô hình U²-Net khoảng 4,6 MB. |
+| `picker.exe` | Lấy mã màu | Bấm vào điểm trên ảnh hoặc chọn màu trong hộp thoại để lấy HEX và RGB. |
 
-Chọn giao diện sáng, tối hoặc theo Windows. Trong **Cài đặt**, bạn có thể tắt hiệu ứng kính và chuyển động. Thanh ngôn ngữ có tiếng Việt, Anh, Trung giản thể và phồn thể, Nhật, Hàn, Pháp, Đức, Tây Ban Nha, Bồ Đào Nha, Nga và Ả Rập. Một số thông báo kỹ thuật còn bằng tiếng Anh.
+### Video và ghi hình
 
-## Dữ liệu và giới hạn
+| EXE | Tác vụ | Cách dùng |
+| --- | --- | --- |
+| `videocompress.exe` | Nén video | Đặt dung lượng tối đa theo MB. Nếu mức này quá thấp, hãy tăng giới hạn. |
+| `mask.exe` | Che vùng video | Làm mờ hoặc tô màu ở vị trí cố định, giữ âm thanh. Vùng che không bám theo vật thể. |
+| `frames.exe` | Trích khung hình | Lưu JPEG theo khoảng thời gian từ tệp hoặc webcam. |
+| `camera.exe` | Ghi webcam | Chọn camera và FPS. Bấm Dừng để hoàn tất MP4. |
+| `screen.exe` | Quay màn hình | Khoanh vùng hoặc chọn toàn màn hình chính. Mic và âm thanh hệ thống bật riêng. |
+| `capture.exe` | Chụp màn hình | Chụp màn hình chính, nhập chú thích rồi bấm vào ảnh để đánh số. Lưu PNG. |
 
-- Tài liệu, ảnh và video được xử lý trên máy. Tách nền cần tải mô hình ở lần đầu. Chức năng tải video và kiểm tra bản phát hành cần mạng. Lịch sử tải tùy chọn chỉ lưu tên miền và ngày tại máy.
-- Làm mờ không bảo đảm giấu được thông tin nhạy cảm. Hãy dùng màu đặc, xem lại toàn bộ kết quả và kiểm tra cả âm thanh trước khi chia sẻ.
-- Nếu webcam hoặc âm thanh không hoạt động, kiểm tra quyền Windows và thiết bị mặc định. Âm thanh hệ thống cần thiết bị WASAPI loopback. Một số video yêu cầu đăng nhập, xác minh hoặc chỉ có HLS/DASH sẽ không tải được.
-- Bản này chưa có khóa tin cậy để nhận OTA. Ứng dụng từ chối cập nhật khi thiếu khóa. Xem [quy trình ký và kiểm tra bản cập nhật](docs/updates.md).
+### Tiện ích
+
+| EXE | Tác vụ | Cách dùng |
+| --- | --- | --- |
+| `qr.exe` | Tạo và đọc QR | Tạo PNG từ văn bản hoặc Wi-Fi. Đọc ảnh QR mà không tự mở liên kết. |
+| `rename.exe` | Đổi tên hàng loạt | Dùng mẫu `Photo_{n:03d}`, kiểm tra từng tên mới rồi xác nhận. Thao tác đổi tên tệp gốc. |
+| `duplicates.exe` | Tìm tệp trùng | So sánh nội dung bằng SHA-256. Chỉ hiển thị kết quả, không xóa tệp. |
+| `docconvert.exe` | Đổi định dạng tài liệu | Trích nội dung chữ từ TXT, Markdown, HTML hoặc DOCX sang TXT hoặc DOCX. Không giữ bố cục phức tạp. |
+| `clipboard.exe` | Bộ nhớ tạm | Bấm Thêm để giữ tối đa 20 đoạn văn bản trong RAM. Đóng cửa sổ để bỏ danh sách. |
+| `password.exe` | Tạo mật khẩu | Chọn độ dài và nhóm ký tự. Lịch sử clipboard của hệ điều hành có thể lưu nội dung đã sao chép. |
+
+## Giao diện và quyền riêng tư
+
+<p align="center"><img width="49%" src="docs/media/studio.png" alt="Giao diện tối"> <img width="49%" src="docs/media/light.png" alt="Giao diện sáng"></p>
+
+Chọn một trong 12 ngôn ngữ, giao diện sáng, tối hoặc theo Windows. Trong **Cài đặt**, có thể tắt hiệu ứng kính và chuyển động. Một số lỗi kỹ thuật hiển thị bằng tiếng Anh.
+
+Tệp được xử lý trên máy. Tách nền tải mô hình khi được đồng ý. Bản này chưa có khóa gốc OTA sản xuất, nên không nhận bản cập nhật thật. Xem [quy trình cập nhật có chữ ký](docs/updates.md).
+
+**Trước khi chia sẻ**, kiểm tra cả phần chữ trong ảnh và nội dung âm thanh. Xóa EXIF không xóa thông tin nhìn thấy trên ảnh. Ai quét mã QR Wi-Fi đều có thể đọc thông tin đăng nhập. Không đưa mật khẩu vào danh sách clipboard.
 
 ## Kiểm thử và đóng gói
+
+Cài FFmpeg trước khi chạy bộ kiểm thử video. Dùng môi trường Python mới để tránh đưa thư viện thừa vào bản dựng. Trình đóng gói cần trình biên dịch C# của .NET Framework.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -64,4 +98,8 @@ Chọn giao diện sáng, tối hoặc theo Windows. Trong **Cài đặt**, bạ
 .\packaging\build.ps1
 ```
 
-Quy trình đóng gói dùng PyInstaller và trình biên dịch C# của .NET Framework trên Windows. Kết quả nằm ở `dist/ToolsStudio-0.1.0-windows-x64.zip`. Bản dựng sẽ dừng nếu tệp ZIP đích đã tồn tại. Kiểm thử tự động dùng dữ liệu mẫu và thiết bị giả lập. Trước khi phân phối, kiểm tra trên máy Windows sạch, thử thiết bị thực, rà giấy phép phụ thuộc và ký bộ cài.
+Đầu ra là `dist/ToolsStudio-2.0.0-windows-x64.zip`. Quy trình kiểm tra bộ cài trong thư mục tạm và dừng nếu ZIP đích đã tồn tại. Kiểm thử tự động dùng tệp mẫu và thiết bị mô phỏng.
+
+## Giấy phép
+
+Mã gốc của dự án dùng [Apache-2.0](LICENSE). Xem [NOTICE](NOTICE) và [giấy phép thành phần bên thứ ba](docs/third-party.md). Gói Windows chưa ký số. Trước khi phân phối công khai, cần bảo đảm quyền truy cập mã nguồn tương ứng của các thư viện LGPL và kiểm tra quyền sử dụng codec tại nơi phân phối.

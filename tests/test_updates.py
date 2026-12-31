@@ -17,7 +17,7 @@ from studio import updates
 def repo(tmp_path, monkeypatch):
     home = tmp_path / "ToolsStudio"
     home.mkdir()
-    (home / "current.txt").write_text("0.1.0\n")
+    (home / "current.txt").write_text("2.0.0\n")
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     root = tmp_path / "root.json"
     monkeypatch.setattr(updates, "ROOT", root)
@@ -34,7 +34,7 @@ def repo(tmp_path, monkeypatch):
     return home, root, files
 
 
-def publish(repo, version="0.2.0", member="_internal/core.dll", expired=False):
+def publish(repo, version="2.1.0", member="_internal/core.dll", expired=False):
     _, root, files = repo
     expiry = datetime.now(timezone.utc) + timedelta(days=1)
     trust = Metadata(Root(expires=expiry, consistent_snapshot=False))
@@ -76,25 +76,25 @@ def test_install_after_smoke(repo, monkeypatch):
     home, _, files = repo
     name = publish(repo)
     release = updates.check()
-    assert (release.version, release.notes, release.size) == ("0.2.0", "Changes", len(files[name]))
+    assert (release.version, release.notes, release.size) == ("2.1.0", "Changes", len(files[name]))
     observed = []
 
     def smoke(args, **kwargs):
-        assert (home / "current.txt").read_text().strip() == "0.1.0"
+        assert (home / "current.txt").read_text().strip() == "2.0.0"
         assert args[1:] == ["--smoke-test"]
         observed.append(Path(args[0]).read_bytes())
 
     monkeypatch.setattr(updates.subprocess, "run", smoke)
     updates.install(release)
     assert observed == [b"dummy"]
-    assert (home / "versions/0.2.0/_internal/core.dll").read_bytes() == b"library"
-    assert (home / "current.txt").read_text().strip() == "0.2.0"
+    assert (home / "versions/2.1.0/_internal/core.dll").read_bytes() == b"library"
+    assert (home / "current.txt").read_text().strip() == "2.1.0"
     assert updates.check() is None
 
 
 @pytest.mark.parametrize("failure", ["signature", "expired", "rollback", "prerelease"])
 def test_bad_metadata(repo, failure):
-    version = {"rollback": "0.0.1", "prerelease": "1.0.0-rc1"}.get(failure, "0.2.0")
+    version = {"rollback": "0.0.1", "prerelease": "1.0.0-rc1"}.get(failure, "2.1.0")
     publish(repo, version=version, expired=failure == "expired")
     if failure == "signature":
         files = repo[2]
@@ -124,8 +124,8 @@ def test_failure_preserves_current(repo, failure, monkeypatch):
     with pytest.raises(updates.UpdateError):
         updates.install(release)
     assert bool(attempted) == (failure == "smoke")
-    assert (home / "current.txt").read_text().strip() == "0.1.0"
-    assert not (home / "versions/0.2.0").exists()
+    assert (home / "current.txt").read_text().strip() == "2.0.0"
+    assert not (home / "versions/2.1.0").exists()
 
 
 @pytest.mark.parametrize("url", [
@@ -140,11 +140,11 @@ def test_redirect_policy(url):
 
 def test_offline_never_uses_stale_result(repo):
     publish(repo)
-    assert updates.check().version == "0.2.0"
+    assert updates.check().version == "2.1.0"
     repo[2].clear()
     with pytest.raises(updates.UpdateError):
         updates.check()
-    assert (repo[0] / "current.txt").read_text().strip() == "0.1.0"
+    assert (repo[0] / "current.txt").read_text().strip() == "2.0.0"
 
 
 def test_concurrent_update_fails_closed(repo):
@@ -152,7 +152,7 @@ def test_concurrent_update_fails_closed(repo):
     with updates._session():
         with pytest.raises(updates.UpdateError):
             updates.check()
-    assert updates.check().version == "0.2.0"
+    assert updates.check().version == "2.1.0"
 
 
 def test_approval_is_bound_to_digest(repo):
@@ -178,5 +178,5 @@ def test_failed_pointer_switch_preserves_old_version(repo, monkeypatch):
     monkeypatch.setattr(Path, "replace", reject)
     with pytest.raises(updates.UpdateError, match="PermissionError"):
         updates.install(release)
-    assert (home / "current.txt").read_text().strip() == "0.1.0"
-    assert not (home / "versions/0.2.0").exists()
+    assert (home / "current.txt").read_text().strip() == "2.0.0"
+    assert not (home / "versions/2.1.0").exists()
