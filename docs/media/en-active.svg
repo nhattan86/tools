@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="40" viewBox="0 0 142 40">
+  <title>English</title>
+  <rect x=".5" y=".5" width="141" height="39" rx="19.5" fill="#77ecd6" stroke="#49bba9"/>
+  <g fill="#092434" font-family="Segoe UI,Arial,sans-serif" text-anchor="middle">
+    <text x="26" y="24" font-size="12" font-weight="700">EN</text>
+    <text x="88" y="25" font-size="15" font-weight="600">English</text>
+  </g>
+  <path d="M46 11v18" stroke="#369986"/>
+</svg>

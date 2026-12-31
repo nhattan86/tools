@@ -1,6 +1,8 @@
+<p align="center"><img src="docs/media/vi-active.svg" alt="Tiếng Việt" height="40"> <a href="README.en.md"><img src="docs/media/en.svg" alt="English" height="40"></a></p>
+
 [![Tools Studio · Xem video 30 giây](docs/media/cover.svg)](docs/media/demo.mp4)
 
-<p align="center"><strong>Tiếng Việt</strong> · <a href="README.en.md">English</a> · <a href="docs/media/demo.mp4">Video giới thiệu 30 giây</a> · <a href="docs/updates.md">Cập nhật có chữ ký</a></p>
+<p align="center"><a href="docs/media/demo.mp4">Video giới thiệu 30 giây</a> · <a href="docs/updates.md">Cập nhật có chữ ký</a></p>
 
 # Tools Studio
 

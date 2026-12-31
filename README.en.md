@@ -1,6 +1,8 @@
+<p align="center"><a href="README.md"><img src="docs/media/vi.svg" alt="Tiếng Việt" height="40"></a> <img src="docs/media/en-active.svg" alt="English" height="40"></p>
+
 [![Tools Studio · Watch the 30-second demo](docs/media/cover.svg)](docs/media/demo.mp4)
 
-<p align="center"><a href="README.md">Tiếng Việt</a> · <strong>English</strong> · <a href="docs/media/demo.mp4">Watch the demo</a></p>
+<p align="center"><a href="docs/media/demo.mp4">Watch the demo</a></p>
 
 # Tools Studio
 
