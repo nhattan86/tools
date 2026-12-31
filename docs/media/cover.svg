@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="540" viewBox="0 0 1440 540" role="img" aria-labelledby="title desc">
+<title id="title">Tools Studio for Windows</title>
+<desc id="desc">Three transparent layers float above a teal pool of light. Watch the 30 second demo.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2=".35"><stop stop-color="#0a1122"/><stop offset="1" stop-color="#132d43"/></linearGradient>
+ <radialGradient id="a"><stop stop-color="#3be6d5" stop-opacity=".55"/><stop offset="1" stop-color="#13667c" stop-opacity="0"/></radialGradient>
+ <linearGradient id="top" x1="0" y1="1" x2=".95" y2=".1"><stop stop-color="#8cfded"/><stop offset=".4" stop-color="#53ccb9" stop-opacity=".58"/><stop offset=".73" stop-color="#b1fff3" stop-opacity=".84"/><stop offset="1" stop-color="#268ca6"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#4b92ad"/><stop offset=".44" stop-color="#86ffea"/><stop offset=".51" stop-color="#269fac"/><stop offset=".75" stop-color="#14728c"/><stop offset="1" stop-color="#bcfff7"/></linearGradient>
+ <linearGradient id="glint" x2="1" y2="1"><stop stop-color="#8be1df"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#4cc7d7"/></linearGradient>
+ <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#b1ffff" opacity=".24"/></pattern>
+ <path id="tile" d="M-207 -13L-28 -104Q0 -118 28 -104L207 -13Q235 1 207 15L28 106Q0 120 -28 106L-207 15Q-235 1 -207 -13Z"/>
+ <g id="layer">
+ <path d="M-221 0V16Q-221 25 -207 32L-28 123Q0 137 28 123L207 32Q221 25 221 16V0Z" fill="url(#edge)" stroke="#8ef8ea"/>
+ <use href="#tile" fill="url(#top)" stroke="url(#glint)" stroke-width="2.8"/>
+ <use href="#tile" transform="scale(.94)" fill="none" stroke="#eaffff" stroke-opacity=".45" stroke-width="1.3"/>
+ </g>
+</defs>
+<rect width="1440" height="540" rx="32" fill="url(#bg)"/>
+<rect x="670" width="740" height="540" fill="url(#dots)"/>
+<ellipse cx="1080" cy="303" rx="450" ry="310" fill="url(#a)"/>
+<g transform="translate(1080 171)">
+ <g fill="none" stroke="#95ffef" opacity=".24"><use href="#tile" transform="translate(0 203) scale(1.32)"/><use href="#tile" transform="translate(0 203) scale(1.8)"/></g>
+ <use href="#layer" y="174" opacity=".55"/><use href="#layer" y="87" opacity=".78"/><use href="#layer"/>
+ <path d="M-45 -37Q-45 -47 -30 -44L80 -6Q100 1 80 8L-30 46Q-45 50 -45 40Z" fill="#0b4051"/>
+</g>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f5fbff">
+ <text x="90" y="108" font-size="21" font-weight="600" fill="#75ebd6" letter-spacing="5">WINDOWS  /  13 TOOLS</text>
+ <text x="82" y="247" font-size="114" font-weight="700" letter-spacing="-5">Tools Studio</text>
+ <text x="92" y="319" font-size="34" fill="#b6cddd">PDF   ·   Images   ·   Video   ·   Passwords</text>
+ <rect x="90" y="383" width="316" height="72" rx="36" fill="#77ecd6"/>
+ <path d="M125 405L148 419L125 433Z" fill="#092434"/>
+ <text x="171" y="428" font-size="26" font-weight="700" fill="#092434">Demo  /  00:30</text>
+</g>
+</svg>

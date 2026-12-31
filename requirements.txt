@@ -1,0 +1,20 @@
+# Windows x64, Python 3.11
+PySide6-Essentials==6.12.1
+pymupdf==2.3
+pillow==13.0.0
+numpy==2.4.6
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+imageio-ffmpeg==0.8.2
+mss==10.2.0
+pyaudiowpatch==0.2.12.9
+yt-dlp==2026.12.12
+tuf==7.0.1
+securesystemslib==1.6.0
+cryptography==51.0.1
+certifi==2026.11.20
+
+# Packaging and verification
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
+pytest==9.2.0
